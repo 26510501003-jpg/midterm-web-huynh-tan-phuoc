@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Danh Sách Phim — Tìm kiếm & Lọc</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <style>
+    body { min-height: 100vh; background: var(--surface-2); }
+
+    /* ── Header ── */
+    .page-header {
+      background: linear-gradient(135deg, #1B0A3C 0%, #4A0080 55%, #A0007A 100%);
+      padding: 60px 0 80px;
+      text-align: center;
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+    .page-header::after {
+      content: '';
+      position: absolute;
+      bottom: -30px; left: 50%;
+      transform: translateX(-50%);
+      width: 110%; height: 60px;
+      background: var(--surface-2);
+      border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    }
+    .page-header h1 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: clamp(26px, 4vw, 42px);
+      margin-bottom: 8px;
+    }
+    .page-header p { font-size: 16px; opacity: .85; }
+
+    /* ── Toolbar ── */
+    .toolbar {
+      max-width: 900px;
+      margin: -10px auto 40px;
+      padding: 0 16px;
+      position: relative;
+      z-index: 10;
+    }
+    .toolbar-card {
+      background: white;
+      border-radius: var(--r-md);
+      box-shadow: var(--shadow-2);
+      padding: 20px 24px;
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .search-wrap {
+      flex: 2;
+      min-width: 200px;
+      position: relative;
+    }
+    .search-wrap .material-icons-round {
+      position: absolute;
+      left: 14px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 20px;
+      pointer-events: none;
+    }
+    #searchInput {
+      width: 100%;
+      padding: 13px 16px 13px 44px;
+      border: 2px solid var(--border);
+      border-radius: var(--r-sm);
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      outline: none;
+      transition: border-color var(--t), box-shadow var(--t);
+      color: var(--on-surface);
+    }
+    #searchInput:focus {
+      border-color: var(--violet);
+      box-shadow: 0 0 0 4px rgba(123,47,247,.1);
+    }
+    .filter-wrap {
+      flex: 1;
+      min-width: 160px;
+      position: relative;
+    }
+    .filter-wrap .material-icons-round {
+      position: absolute;
+      left: 14px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 18px;
+      pointer-events: none;
+    }
+    #categoryFilter {
+      width: 100%;
+      padding: 13px 16px 13px 42px;
+      border: 2px solid var(--border);
+      border-radius: var(--r-sm);
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      cursor: pointer;
+      background: white;
+      color: var(--on-surface);
+      transition: border-color var(--t), box-shadow var(--t);
+    }
+    #categoryFilter:focus {
+      border-color: var(--violet);
+      box-shadow: 0 0 0 4px rgba(123,47,247,.1);
+    }
+    .result-count {
+      font-size: 13px;
+      color: var(--muted);
+      white-space: nowrap;
+      font-weight: 500;
+    }
+    .result-count span {
+      color: var(--violet);
+      font-weight: 700;
+    }
+
+    /* ── Filter tabs ── */
+    .filter-tabs {
+      max-width: 900px;
+      margin: 0 auto 28px;
+      padding: 0 16px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .filter-tab {
+      padding: 8px 20px;
+      border-radius: var(--r-pill);
+      border: 2px solid var(--border);
+      background: white;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--t);
+      color: var(--muted);
+    }
+    .filter-tab:hover { border-color: var(--violet); color: var(--violet); }
+    .filter-tab.active {
+      background: linear-gradient(135deg, var(--violet), var(--fuchsia));
+      border-color: transparent;
+      color: white;
+      box-shadow: 0 4px 12px rgba(123,47,247,.3);
+    }
+
+    /* ── Grid ── */
+    .movie-grid {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 16px 60px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 24px;
+    }
+
+    /* ── Card ── */
+    .movie-card {
+      background: white;
+      border-radius: var(--r-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-1);
+      border: 1px solid var(--border);
+      transition: box-shadow var(--t), transform var(--t);
+    }
+    .movie-card:hover {
+      box-shadow: var(--shadow-3);
+      transform: translateY(-8px);
+    }
+    .movie-poster {
+      width: 100%; height: 320px;
+      object-fit: cover;
+      display: block;
+    }
+    .movie-info { padding: 20px; }
+    .movie-category {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(123,47,247,.1);
+      color: var(--violet);
+      border-radius: var(--r-pill);
+      padding: 5px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      margin-bottom: 10px;
+    }
+    .movie-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      font-size: 17px;
+      color: var(--on-surface);
+      margin-bottom: 8px;
+    }
+    .movie-desc {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.65;
+      margin-bottom: 16px;
+    }
+    .movie-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .movie-rating {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+    .star-icon { color: #F59E0B; font-size: 18px; }
+    .watch-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 16px;
+      background: linear-gradient(135deg, var(--violet), var(--fuchsia));
+      color: white;
+      border-radius: var(--r-pill);
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: filter var(--t), transform .15s;
+    }
+    .watch-btn:hover { filter: brightness(1.1); transform: scale(1.04); color: white; }
+
+    /* ── Empty state ── */
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 80px 20px;
+      background: white;
+      border-radius: var(--r-lg);
+      border: 1px solid var(--border);
+    }
+    .empty-icon {
+      width: 80px; height: 80px;
+      background: rgba(123,47,247,.08);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 16px;
+    }
+    .empty-state p { color: var(--muted); margin-top: 8px; }
+
+    /* ── Category colors ── */
+    .cat-action   { background: rgba(230,0,169,.1); color: var(--fuchsia); }
+    .cat-scifi    { background: rgba(123,47,247,.1); color: var(--violet); }
+    .cat-drama    { background: rgba(0,188,212,.1);  color: #007B92; }
+
+    /* ── Back link ── */
+    .back-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 1200px;
+      margin: 20px auto 0;
+      padding: 0 16px;
+    }
+    .back-nav a {
+      display: flex; align-items: center; gap: 6px;
+      color: white; font-size: 13px; text-decoration: none; opacity: .85;
+    }
+    .back-nav a:hover { opacity: 1; }
+
+    /* ── Animation ── */
+    .movie-card { animation: cardIn .3s var(--ease) both; }
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page-header">
+  <div class="back-nav">
+    <a href="../index.html">
+      <span class="material-icons-round" style="font-size:16px">arrow_back</span>
+      Trang chủ
+    </a>
+    <span style="font-size:13px;color:rgba(255,255,255,.6)">Bài 04 — List Search Filter</span>
+  </div>
+  <h1 style="margin-top:20px">
+    <span class="material-icons-round" style="font-size:clamp(28px,4vw,40px);vertical-align:middle">movie</span>
+    Danh Sách Phim
+  </h1>
+  <p>Tìm kiếm và lọc những bộ phim yêu thích</p>
+</div>
+
+<div class="toolbar">
+  <div class="toolbar-card">
+    <div class="search-wrap">
+      <span class="material-icons-round">search</span>
+      <input type="text" id="searchInput" placeholder="Tìm theo tên phim...">
+    </div>
+    <div class="filter-wrap">
+      <span class="material-icons-round">filter_list</span>
+      <select id="categoryFilter">
+        <option value="all">Tất cả thể loại</option>
+        <option value="Action">Hành động</option>
+        <option value="Sci-Fi">Khoa học viễn tưởng</option>
+        <option value="Drama">Chính kịch</option>
+      </select>
+    </div>
+    <div class="result-count" id="resultCount">
+      <span id="countNum">6</span> kết quả
+    </div>
+  </div>
+</div>
+
+<div class="filter-tabs" id="filterTabs">
+  <button class="filter-tab active" data-cat="all">🎬 Tất cả</button>
+  <button class="filter-tab" data-cat="Action">⚡ Hành động</button>
+  <button class="filter-tab" data-cat="Sci-Fi">🚀 Khoa học viễn tưởng</button>
+  <button class="filter-tab" data-cat="Drama">🎭 Chính kịch</button>
+</div>
+
+<div id="movieGrid" class="movie-grid"></div>
+
+<script>
+const movies = [
+  {
+    name: 'Inception',
+    category: 'Sci-Fi',
+    rating: '8.8',
+    image: '../assets/images/inception.jpg',
+    description: 'Bộ phim xoay quanh việc xâm nhập giấc mơ để đánh cắp và cấy ghép ý tưởng vào tiềm thức.'
+  },
+  {
+    name: 'Interstellar',
+    category: 'Sci-Fi',
+    rating: '8.7',
+    image: '../assets/images/interstellar.jpg',
+    description: 'Cuộc hành trình xuyên không gian nhằm tìm nơi sinh sống mới cho nhân loại trước thảm họa.'
+  },
+  {
+    name: 'Avengers: Endgame',
+    category: 'Action',
+    rating: '8.4',
+    image: '../assets/images/avengers.jpg',
+    description: 'Biệt đội Avengers chiến đấu với Thanos trong trận chiến cuối cùng để cứu vũ trụ.'
+  },
+  {
+    name: 'Spider-Man: No Way Home',
+    category: 'Action',
+    rating: '8.2',
+    image: '../assets/images/spiderman.jpg',
+    description: 'Đa vũ trụ mở ra khi Doctor Strange hỗ trợ Peter Parker xóa bỏ danh tính Spider-Man.'
+  },
+  {
+    name: 'Parasite',
+    category: 'Drama',
+    rating: '8.5',
+    image: '../assets/images/parasite.jpg',
+    description: 'Bộ phim Hàn Quốc đoạt Oscar về khoảng cách giai cấp và sự bất bình đẳng xã hội.'
+  },
+  {
+    name: 'Avatar',
+    category: 'Sci-Fi',
+    rating: '7.9',
+    image: '../assets/images/avatar.jpg',
+    description: "Con người khám phá hành tinh Pandora và đối mặt với cuộc xung đột với tộc Na'vi bản địa."
+  }
+];
+
+const catClass = { 'Action': 'cat-action', 'Sci-Fi': 'cat-scifi', 'Drama': 'cat-drama' };
+
+function renderMovies(data) {
+  const grid = document.getElementById('movieGrid');
+  document.getElementById('countNum').textContent = data.length;
+
+  if (data.length === 0) {
+    grid.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">
+          <span class="material-icons-round" style="font-size:36px;color:var(--violet)">search_off</span>
+        </div>
+        <h3 style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;color:var(--on-surface)">
+          Không tìm thấy phim
+        </h3>
+        <p>Thử thay đổi từ khóa hoặc bộ lọc khác nhé.</p>
+      </div>
+    `;
+    return;
+  }
+
+  grid.innerHTML = data.map((m, i) => `
+    <div class="movie-card" style="animation-delay:${i * 0.05}s">
+      <img class="movie-poster" src="${m.image}" alt="${m.name}" loading="lazy">
+      <div class="movie-info">
+        <div class="movie-category ${catClass[m.category] || ''}">
+          ${m.category}
+        </div>
+        <div class="movie-title">${m.name}</div>
+        <div class="movie-desc">${m.description}</div>
+        <div class="movie-footer">
+          <div class="movie-rating">
+            <span class="material-icons-round star-icon">star</span>
+            ${m.rating} IMDb
+          </div>
+          <button class="watch-btn">
+            <span class="material-icons-round" style="font-size:14px">play_circle</span>
+            Xem phim
+          </button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterMovies() {
+  const keyword  = document.getElementById('searchInput').value.toLowerCase();
+  const category = document.getElementById('categoryFilter').value;
+
+  const result = movies.filter(m => {
+    const matchName = m.name.toLowerCase().includes(keyword);
+    const matchCat  = category === 'all' || m.category === category;
+    return matchName && matchCat;
+  });
+
+  renderMovies(result);
+}
+
+// Search & select
+document.getElementById('searchInput').addEventListener('input', filterMovies);
+document.getElementById('categoryFilter').addEventListener('change', function() {
+  // Sync tabs
+  document.querySelectorAll('.filter-tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.cat === this.value);
+  });
+  filterMovies();
+});
+
+// Tabs
+document.getElementById('filterTabs').addEventListener('click', function(e) {
+  const tab = e.target.closest('.filter-tab');
+  if (!tab) return;
+  document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+  tab.classList.add('active');
+  document.getElementById('categoryFilter').value = tab.dataset.cat;
+  filterMovies();
+});
+
+renderMovies(movies);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng ký tài khoản — Form Validation</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <style>
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 30px 16px;
+      background: linear-gradient(135deg, #1B0A3C 0%, #4A0080 50%, #A0007A 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      width: 600px; height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(230,0,169,.2) 0%, transparent 65%);
+      top: -250px; right: -150px;
+      pointer-events: none;
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      width: 400px; height: 400px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(123,47,247,.25) 0%, transparent 65%);
+      bottom: -200px; left: -100px;
+      pointer-events: none;
+    }
+
+    /* ── Form card ── */
+    .form-card {
+      width: min(520px, 100%);
+      background: white;
+      border-radius: 28px;
+      box-shadow: 0 32px 80px rgba(0,0,0,.3);
+      overflow: hidden;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── Card header ── */
+    .form-header {
+      background: linear-gradient(135deg, var(--violet), var(--fuchsia));
+      padding: 36px 36px 28px;
+      text-align: center;
+      color: white;
+      position: relative;
+    }
+    .form-header-icon {
+      width: 64px; height: 64px;
+      background: rgba(255,255,255,.2);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 16px;
+      backdrop-filter: blur(8px);
+    }
+    .form-header h2 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 22px;
+      margin-bottom: 4px;
+    }
+    .form-header p { font-size: 14px; opacity: .85; }
+
+    /* ── Body ── */
+    .form-body { padding: 36px; }
+
+    /* ── Field group ── */
+    .field-group { margin-bottom: 20px; }
+
+    .field-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 8px;
+    }
+    .field-label .material-icons-round { font-size: 15px; color: var(--violet); }
+
+    .field-input-wrap { position: relative; }
+    .field-input {
+      width: 100%;
+      padding: 14px 16px 14px 44px;
+      border: 2px solid #E8E4F0;
+      border-radius: var(--r-sm);
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      color: var(--on-surface);
+      outline: none;
+      transition: border-color var(--t), box-shadow var(--t), background var(--t);
+      background: #FAFAFA;
+    }
+    .field-input:focus {
+      border-color: var(--violet);
+      box-shadow: 0 0 0 4px rgba(123,47,247,.1);
+      background: white;
+    }
+    .field-input.is-error {
+      border-color: #e53935;
+      box-shadow: 0 0 0 4px rgba(229,57,53,.1);
+    }
+    .field-input.is-valid {
+      border-color: #22c55e;
+      box-shadow: 0 0 0 4px rgba(34,197,94,.08);
+    }
+
+    .field-icon {
+      position: absolute;
+      left: 14px; top: 50%;
+      transform: translateY(-50%);
+      font-size: 18px;
+      color: #C4B8E0;
+      pointer-events: none;
+      transition: color var(--t);
+    }
+    .field-input:focus ~ .field-icon { color: var(--violet); }
+
+    .field-error {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      color: #e53935;
+      margin-top: 6px;
+      min-height: 18px;
+      font-weight: 500;
+    }
+    .field-error .material-icons-round { font-size: 13px; }
+
+    /* ── Select ── */
+    select.field-input {
+      appearance: none;
+      -webkit-appearance: none;
+      cursor: pointer;
+    }
+    .select-arrow {
+      position: absolute;
+      right: 14px; top: 50%;
+      transform: translateY(-50%);
+      font-size: 18px;
+      color: #C4B8E0;
+      pointer-events: none;
+    }
+
+    /* ── Two col ── */
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 480px) { .two-col { grid-template-columns: 1fr; } }
+
+    /* ── Checkbox terms ── */
+    .terms-wrap {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 16px;
+      background: rgba(123,47,247,.05);
+      border-radius: var(--r-sm);
+      border: 1px solid rgba(123,47,247,.12);
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .terms-check {
+      width: 20px; height: 20px;
+      accent-color: var(--violet);
+      margin-top: 1px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .terms-text { font-size: 14px; color: var(--on-surface); line-height: 1.5; }
+    .terms-text a { color: var(--violet); font-weight: 600; }
+
+    /* ── Submit ── */
+    .submit-btn {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, var(--violet), var(--fuchsia));
+      color: white;
+      border: none;
+      border-radius: var(--r-pill);
+      font-family: 'Inter', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 24px;
+      transition: filter var(--t), transform var(--t), box-shadow var(--t);
+      box-shadow: 0 6px 20px rgba(230,0,169,.35);
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+    }
+    .submit-btn:hover {
+      filter: brightness(1.1);
+      transform: translateY(-3px);
+      box-shadow: 0 10px 30px rgba(230,0,169,.45);
+    }
+    .submit-btn:active { transform: translateY(0); }
+
+    /* ── Success overlay ── */
+    .success-overlay {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: white;
+      border-radius: 28px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px;
+      z-index: 10;
+    }
+    .success-overlay.show { display: flex; animation: fadeIn .4s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: scale(.95); } to { opacity: 1; transform: scale(1); } }
+
+    .success-icon {
+      width: 80px; height: 80px;
+      background: linear-gradient(135deg, var(--violet), var(--fuchsia));
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 28px rgba(230,0,169,.35);
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 13px;
+      text-decoration: none;
+      position: absolute;
+      bottom: 16px; right: 20px;
+    }
+    .back-link:hover { color: var(--violet); }
+  </style>
+</head>
+<body>
+
+<div class="form-card" id="formCard">
+
+  <div class="form-header">
+    <div class="form-header-icon">
+      <span class="material-icons-round" style="font-size:28px">person_add</span>
+    </div>
+    <h2>Đăng ký tài khoản</h2>
+    <p>Điền đầy đủ thông tin để tạo tài khoản mới</p>
+  </div>
+
+  <div class="form-body">
+    <form id="registerForm" novalidate>
+
+      <div class="two-col">
+        <div class="field-group">
+          <div class="field-label">
+            <span class="material-icons-round">badge</span>
+            Họ tên
+          </div>
+          <div class="field-input-wrap">
+            <input class="field-input" type="text" id="fullName" placeholder="Huỳnh Tấn Phước">
+            <span class="material-icons-round field-icon">person</span>
+          </div>
+          <div class="field-error" id="fullNameError"></div>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label">
+            <span class="material-icons-round">wc</span>
+            Giới tính
+          </div>
+          <div class="field-input-wrap">
+            <select class="field-input" id="gender">
+              <option value="">-- Chọn --</option>
+              <option>Nam</option>
+              <option>Nữ</option>
+              <option>Khác</option>
+            </select>
+            <span class="material-icons-round field-icon">expand_more</span>
+            <span class="material-icons-round select-arrow">arrow_drop_down</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-label">
+          <span class="material-icons-round">email</span>
+          Email
+        </div>
+        <div class="field-input-wrap">
+          <input class="field-input" type="email" id="email" placeholder="example@gmail.com">
+          <span class="material-icons-round field-icon">alternate_email</span>
+        </div>
+        <div class="field-error" id="emailError"></div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-label">
+          <span class="material-icons-round">phone</span>
+          Số điện thoại
+        </div>
+        <div class="field-input-wrap">
+          <input class="field-input" type="text" id="phone" placeholder="09xxxxxxxx">
+          <span class="material-icons-round field-icon">phone</span>
+        </div>
+        <div class="field-error" id="phoneError"></div>
+      </div>
+
+      <div class="two-col">
+        <div class="field-group">
+          <div class="field-label">
+            <span class="material-icons-round">lock</span>
+            Mật khẩu
+          </div>
+          <div class="field-input-wrap">
+            <input class="field-input" type="password" id="password" placeholder="••••••••">
+            <span class="material-icons-round field-icon">lock</span>
+          </div>
+          <div class="field-error" id="passwordError"></div>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label">
+            <span class="material-icons-round">lock_reset</span>
+            Nhập lại mật khẩu
+          </div>
+          <div class="field-input-wrap">
+            <input class="field-input" type="password" id="confirmPassword" placeholder="••••••••">
+            <span class="material-icons-round field-icon">lock_reset</span>
+          </div>
+          <div class="field-error" id="confirmPasswordError"></div>
+        </div>
+      </div>
+
+      <label class="terms-wrap">
+        <input type="checkbox" class="terms-check" id="agree">
+        <div class="terms-text">
+          Tôi đồng ý với <a href="#">Điều khoản sử dụng</a>
+          và <a href="#">Chính sách bảo mật</a> của hệ thống.
+        </div>
+      </label>
+      <div class="field-error" id="agreeError"></div>
+
+      <button type="submit" class="submit-btn">
+        <span class="material-icons-round" style="font-size:20px">how_to_reg</span>
+        Tạo tài khoản
+      </button>
+
+    </form>
+  </div>
+
+  <!-- Success -->
+  <div class="success-overlay" id="successOverlay">
+    <div class="success-icon">
+      <span class="material-icons-round" style="font-size:40px;color:white">check</span>
+    </div>
+    <h3 style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:24px;margin-bottom:8px">
+      Đăng ký thành công!
+    </h3>
+    <p style="color:var(--muted);margin-bottom:28px">
+      Tài khoản đã được tạo. Chào mừng bạn!
+    </p>
+    <button class="submit-btn" onclick="resetForm()" style="width:auto;padding:14px 32px">
+      <span class="material-icons-round" style="font-size:18px">refresh</span>
+      Đăng ký thêm
+    </button>
+  </div>
+
+  <a href="../index.html" class="back-link">
+    <span class="material-icons-round" style="font-size:15px">home</span>
+    Trang chủ
+  </a>
+</div>
+
+<script>
+  const form = document.getElementById('registerForm');
+
+  function setError(fieldId, errorId, message) {
+    const field = document.getElementById(fieldId);
+    const err   = document.getElementById(errorId);
+    if (message) {
+      field.classList.add('is-error');
+      field.classList.remove('is-valid');
+      err.innerHTML = `<span class="material-icons-round">error</span>${message}`;
+    } else {
+      field.classList.remove('is-error');
+      field.classList.add('is-valid');
+      err.innerHTML = '';
+    }
+    return !message;
+  }
+
+  function clearErrors() {
+    ['fullName','email','phone','password','confirmPassword'].forEach(id => {
+      const el = document.getElementById(id);
+      el.classList.remove('is-error', 'is-valid');
+    });
+    ['fullNameError','emailError','phoneError','passwordError','confirmPasswordError','agreeError']
+      .forEach(id => { document.getElementById(id).innerHTML = ''; });
+  }
+
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+    clearErrors();
+
+    const fullName       = document.getElementById('fullName').value.trim();
+    const email          = document.getElementById('email').value.trim();
+    const phone          = document.getElementById('phone').value.trim();
+    const password       = document.getElementById('password').value;
+    const confirmPwd     = document.getElementById('confirmPassword').value;
+    const agree          = document.getElementById('agree').checked;
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const phoneRegex = /^(0|\+84)[0-9]{9}$/;
+
+    let valid = true;
+
+    valid = setError('fullName', 'fullNameError',
+      fullName === '' ? 'Vui lòng nhập họ tên.' :
+      fullName.length < 3 ? 'Họ tên phải có ít nhất 3 ký tự.' : '') && valid;
+
+    valid = setError('email', 'emailError',
+      email === '' ? 'Vui lòng nhập email.' :
+      !emailRegex.test(email) ? 'Email không hợp lệ.' : '') && valid;
+
+    valid = setError('phone', 'phoneError',
+      phone === '' ? 'Vui lòng nhập số điện thoại.' :
+      !phoneRegex.test(phone) ? 'Số điện thoại không hợp lệ (VD: 09xxxxxxxx).' : '') && valid;
+
+    valid = setError('password', 'passwordError',
+      password.length < 6 ? 'Mật khẩu phải có ít nhất 6 ký tự.' : '') && valid;
+
+    valid = setError('confirmPassword', 'confirmPasswordError',
+      password !== confirmPwd ? 'Mật khẩu nhập lại không khớp.' : '') && valid;
+
+    if (!agree) {
+      document.getElementById('agreeError').innerHTML =
+        '<span class="material-icons-round">error</span>Bạn phải đồng ý điều khoản.';
+      valid = false;
+    }
+
+    if (valid) {
+      document.getElementById('successOverlay').classList.add('show');
+    }
+  });
+
+  function resetForm() {
+    form.reset();
+    clearErrors();
+    document.getElementById('successOverlay').classList.remove('show');
+  }
+</script>
+
+</body>
+</html>

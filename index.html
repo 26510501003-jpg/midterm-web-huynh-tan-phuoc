@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Midterm Web — Huỳnh Tấn Phước</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/css/main.css">
+  <style>
+    body { min-height: 100vh; }
+
+    .avatar-ring {
+      width: 96px; height: 96px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--violet), var(--fuchsia));
+      padding: 3px;
+      display: inline-flex;
+      margin-bottom: 20px;
+    }
+    .avatar-ring img {
+      width: 100%; border-radius: 50%; object-fit: cover;
+    }
+
+    .badge-student {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,.15);
+      border: 1px solid rgba(255,255,255,.3);
+      border-radius: var(--r-pill);
+      padding: 6px 18px;
+      font-size: 13px;
+      color: #fff;
+      margin-bottom: 16px;
+      backdrop-filter: blur(8px);
+    }
+
+    .exercise-grid {
+      display: grid;
+      gap: 0;
+    }
+    .exercise-grid .md-list-item:first-child {
+      border-radius: var(--r-lg) var(--r-lg) 0 0;
+    }
+    .exercise-grid .md-list-item:last-child {
+      border-radius: 0 0 var(--r-lg) var(--r-lg);
+    }
+
+    .tag {
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: var(--r-pill);
+      background: rgba(123,47,247,.1);
+      color: var(--violet);
+      font-weight: 600;
+      letter-spacing: .04em;
+    }
+
+    .hero-dots {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 60px;
+      background: var(--surface-2);
+      clip-path: ellipse(55% 100% at 50% 100%);
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: var(--r-pill);
+      padding: 8px 20px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+
+<div class="index-hero py-5">
+  <div class="container py-4 position-relative">
+    <div class="avatar-ring">
+      <img src="./assets/images/axe.jpg" alt="Avatar">
+    </div>
+    <div class="badge-student">
+      <span class="material-icons-round" style="font-size:14px">school</span>
+      Trường Đại Học Bình Dương
+    </div>
+    <h1 class="mb-2">Dự án Web Giữa Kỳ</h1>
+    <p class="fs-5 mb-4" style="opacity:.9">
+      <strong>Huỳnh Tấn Phước</strong> &nbsp;·&nbsp; MSSV: <strong>26510501003</strong>
+    </p>
+    <div class="d-flex flex-wrap justify-content-center gap-3">
+      <div class="stat-pill">
+        <span class="material-icons-round" style="font-size:16px">layers</span>
+        5 Bài tập
+      </div>
+      </div>
+      <div class="stat-pill">
+        <span class="material-icons-round" style="font-size:16px">code</span>
+        HTML · CSS · JS
+      </div>
+    </div>
+  </div>
+  <div class="hero-dots"></div>
+</div>
+
+<main class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+
+      <div class="md-card overflow-hidden">
+        <div class="px-4 pt-4 pb-3 border-bottom" style="border-color:var(--border)!important">
+          <div class="d-flex align-items-center gap-2">
+            <span class="material-icons-round" style="color:var(--fuchsia)">task_alt</span>
+            <h5 class="fw-bold mb-0" style="font-family:'Plus Jakarta Sans',sans-serif">Danh sách bài tập</h5>
+          </div>
+        </div>
+
+        <div class="exercise-grid">
+
+          <a href="./bai-01-profile_card/index.html" class="md-list-item">
+            <div class="item-number">01</div>
+            <div class="flex-grow-1">
+              <div class="fw-semibold">Profile Card</div>
+              <div style="font-size:13px;color:var(--muted)">Giới thiệu bản thân + Dark Mode</div>
+            </div>
+            <span class="tag">CSS Vars</span>
+            <span class="material-icons-round" style="color:var(--border);font-size:20px">chevron_right</span>
+          </a>
+
+          <a href="./bai-02-landing-page/index.html" class="md-list-item">
+            <div class="item-number">02</div>
+            <div class="flex-grow-1">
+              <div class="fw-semibold">Landing Page</div>
+              <div style="font-size:13px;color:var(--muted)">Trang giới thiệu công ty công nghệ</div>
+            </div>
+            <span class="tag">Bootstrap</span>
+            <span class="material-icons-round" style="color:var(--border);font-size:20px">chevron_right</span>
+          </a>
+
+          <a href="./bai-03-form-validation/index.html" class="md-list-item">
+            <div class="item-number">03</div>
+            <div class="flex-grow-1">
+              <div class="fw-semibold">Form Validation</div>
+              <div style="font-size:13px;color:var(--muted)">Đăng ký tài khoản với kiểm tra dữ liệu</div>
+            </div>
+            <span class="tag">Validation</span>
+            <span class="material-icons-round" style="color:var(--border);font-size:20px">chevron_right</span>
+          </a>
+
+          <a href="./bai-04-list-search-filter/index.html" class="md-list-item">
+            <div class="item-number">04</div>
+            <div class="flex-grow-1">
+              <div class="fw-semibold">List Search & Filter</div>
+              <div style="font-size:13px;color:var(--muted)">Danh sách phim với tìm kiếm & lọc</div>
+            </div>
+            <span class="tag">DOM</span>
+            <span class="material-icons-round" style="color:var(--border);font-size:20px">chevron_right</span>
+          </a>
+
+          <a href="./bai-05-mini-website/index.html" class="md-list-item">
+            <div class="item-number">05</div>
+            <div class="flex-grow-1">
+              <div class="fw-semibold">Mini Website</div>
+              <div style="font-size:13px;color:var(--muted)">Website tư vấn doanh nghiệp đa trang</div>
+            </div>
+            <span class="tag">Multi-section</span>
+            <span class="material-icons-round" style="color:var(--border);font-size:20px">chevron_right</span>
+          </a>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<footer class="md-footer">
+  <p>© 2026 <strong>Huỳnh Tấn Phước</strong> — Trường Đại Học Bình Dương</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

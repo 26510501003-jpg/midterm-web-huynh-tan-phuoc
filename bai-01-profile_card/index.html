@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Giới thiệu bản thân — Huỳnh Tấn Phước</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <style>
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 30px 16px;
+      background: var(--surface-2);
+      transition: background var(--t), color var(--t);
+    }
+
+    /* ── Dark mode ── */
+    body.dark {
+      --surface:    #1E1B2E;
+      --surface-2:  #141228;
+      --on-surface: #EDE9FF;
+      --muted:      #9D96C0;
+      --border:     rgba(200,180,255,.12);
+      background: var(--surface-2);
+    }
+
+    /* ── Card ── */
+    .profile-card {
+      width: min(440px, 100%);
+      background: var(--surface);
+      border-radius: var(--r-lg);
+      box-shadow: var(--shadow-2);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      transition: background var(--t), box-shadow var(--t), border-color var(--t);
+    }
+
+    /* ── Header band ── */
+    .card-header-band {
+      height: 110px;
+      background: linear-gradient(135deg, var(--violet) 0%, var(--fuchsia) 100%);
+      position: relative;
+    }
+    .card-header-band::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Ccircle cx='30' cy='30' r='25' fill='none' stroke='rgba(255,255,255,.08)' stroke-width='1'/%3E%3C/svg%3E") repeat;
+    }
+    .theme-toggle {
+      position: absolute;
+      top: 14px; right: 14px;
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.2);
+      border: none;
+      cursor: pointer;
+      color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      transition: background var(--t), transform var(--t);
+      backdrop-filter: blur(6px);
+    }
+    .theme-toggle:hover { background: rgba(255,255,255,.35); transform: scale(1.1); }
+
+    /* ── Avatar ── */
+    .avatar-wrap {
+      position: absolute;
+      bottom: -50px; left: 50%;
+      transform: translateX(-50%);
+    }
+    .avatar-wrap img {
+      width: 100px; height: 100px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid var(--surface);
+      box-shadow: 0 8px 24px rgba(0,0,0,.2);
+      display: block;
+      transition: border-color var(--t);
+    }
+    .avatar-online {
+      width: 18px; height: 18px;
+      background: #22c55e;
+      border-radius: 50%;
+      border: 3px solid var(--surface);
+      position: absolute;
+      bottom: 4px; right: 4px;
+      transition: border-color var(--t);
+    }
+
+    /* ── Body ── */
+    .card-body { padding: 64px 30px 30px; }
+
+    .profile-name {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 22px;
+      text-align: center;
+      color: var(--on-surface);
+      margin-bottom: 4px;
+    }
+    .profile-role {
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+    .profile-uni {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--fuchsia);
+      margin-bottom: 20px;
+    }
+
+    .intro-text {
+      font-size: 14px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.7;
+      padding: 16px;
+      background: rgba(123,47,247,.05);
+      border-radius: var(--r-sm);
+      margin-bottom: 24px;
+      transition: background var(--t);
+    }
+    body.dark .intro-text { background: rgba(123,47,247,.1); }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--muted);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ── Skill chips ── */
+    .chips-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+    .skill-chip {
+      background: rgba(123,47,247,.1);
+      color: var(--violet);
+      border-radius: var(--r-pill);
+      padding: 7px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: background var(--t), transform .15s;
+      cursor: default;
+    }
+    .skill-chip:hover {
+      background: rgba(123,47,247,.2);
+      transform: translateY(-2px);
+    }
+    body.dark .skill-chip { background: rgba(180,150,255,.12); color: #C9B8FF; }
+
+    /* ── Hobbies list ── */
+    .hobby-list { list-style: none; margin-bottom: 24px; }
+    .hobby-list li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      font-size: 14px;
+      color: var(--on-surface);
+      border-bottom: 1px solid var(--border);
+      transition: border-color var(--t);
+    }
+    .hobby-list li:last-child { border-bottom: none; }
+    .hobby-list li::before {
+      content: '';
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--violet), var(--fuchsia));
+      flex-shrink: 0;
+    }
+
+    /* ── Social links ── */
+    .social-wrap { display: flex; gap: 10px; margin-bottom: 24px; }
+    .social-btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px;
+      border-radius: var(--r-sm);
+      border: 1.5px solid var(--border);
+      background: transparent;
+      color: var(--on-surface);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all var(--t);
+    }
+    .social-btn:hover {
+      border-color: var(--violet);
+      color: var(--violet);
+      background: rgba(123,47,247,.05);
+      transform: translateY(-2px);
+    }
+
+    .back-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 13px;
+      text-decoration: none;
+      margin-top: 4px;
+      transition: color var(--t);
+    }
+    .back-btn:hover { color: var(--violet); }
+  </style>
+</head>
+<body>
+
+<div class="profile-card" id="card">
+
+  <div class="card-header-band">
+    <button class="theme-toggle" id="themeBtn" title="Đổi giao diện">
+      <span class="material-icons-round" style="font-size:20px">dark_mode</span>
+    </button>
+    <div class="avatar-wrap">
+      <img src="../assets/images/axe.jpg" alt="Avatar Huỳnh Tấn Phước">
+      <div class="avatar-online"></div>
+    </div>
+  </div>
+
+  <div class="card-body">
+    <div class="profile-name">Huỳnh Tấn Phước</div>
+    <div class="profile-role">Sinh viên Công nghệ Thông tin</div>
+    <div class="profile-uni">
+      <span class="material-icons-round" style="font-size:14px;vertical-align:middle">school</span>
+      Trường Đại Học Bình Dương · MSSV: 26510501003
+    </div>
+
+    <div class="intro-text">
+      Xin chào! Mình yêu thích lập trình Web, IoT và phát triển ứng dụng.
+      Luôn mong muốn học hỏi công nghệ mới và xây dựng những sản phẩm hữu ích.
+    </div>
+
+    <div class="section-label">Kỹ năng</div>
+    <div class="chips-wrap">
+      <span class="skill-chip">HTML</span>
+      <span class="skill-chip">CSS</span>
+      <span class="skill-chip">JavaScript</span>
+      <span class="skill-chip">Python</span>
+      <span class="skill-chip">IoT</span>
+      <span class="skill-chip">Bootstrap</span>
+    </div>
+
+    <div class="section-label">Sở thích</div>
+    <ul class="hobby-list">
+      <li>Lập trình & xây dựng dự án cá nhân</li>
+      <li>Đọc sách công nghệ</li>
+      <li>Nghe nhạc</li>
+      <li>Du lịch khám phá</li>
+    </ul>
+
+    <div class="section-label">Liên hệ</div>
+    <div class="social-wrap">
+      <a href="#" class="social-btn">
+        <span class="material-icons-round" style="font-size:16px">facebook</span>
+        Facebook
+      </a>
+      <a href="#" class="social-btn">
+        <span class="material-icons-round" style="font-size:16px">code</span>
+        GitHub
+      </a>
+      <a href="#" class="social-btn">
+        <span class="material-icons-round" style="font-size:16px">work</span>
+        LinkedIn
+      </a>
+    </div>
+
+    <a href="../index.html" class="back-btn">
+      <span class="material-icons-round" style="font-size:16px">arrow_back</span>
+      Về trang chủ
+    </a>
+  </div>
+
+</div>
+
+<script>
+  const themeBtn = document.getElementById('themeBtn');
+  const icon = themeBtn.querySelector('.material-icons-round');
+
+  themeBtn.addEventListener('click', () => {
+    document.body.classList.toggle('dark');
+    icon.textContent = document.body.classList.contains('dark') ? 'light_mode' : 'dark_mode';
+  });
+</script>
+
+</body>
+</html>
